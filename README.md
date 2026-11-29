@@ -956,3 +956,159 @@ By the end of Day 18, RetailMind had a working semantic retrieval system capable
 - Persisting and reloading the FAISS vector database
 
 This vector store forms the retrieval foundation for the upcoming RAG-based RetailMind assistant.
+
+# Day 19: Grounded RAG Pipeline for Customer Support
+
+## Objective
+
+Build a **Retrieval-Augmented Generation (RAG)** assistant that answers customer and staff questions using information retrieved from the existing knowledge base.
+
+The assistant is designed to:
+
+- Retrieve relevant information from the existing vector store.
+- Answer questions using only the retrieved context.
+- Provide source-backed responses.
+- Avoid generating unsupported answers when the required information is not available.
+- Display supporting passages so the generated answer can be verified.
+
+---
+
+## Technologies Used
+
+- Python
+- LangChain
+- Google Gemini
+- Gemini Embeddings
+- FAISS
+- Jupyter Notebook
+
+---
+
+## Knowledge Base
+
+The existing knowledge base contains information such as:
+
+- FAQs
+- Return policy
+- Shipping policy
+
+The documents were already processed, embedded, and stored in a **FAISS vector store during Day 18**.
+
+Therefore, Day 19 reused the existing vector store rather than embedding the documents again.
+
+---
+
+## Implementation
+
+### 1. Load the Existing FAISS Vector Store
+
+The FAISS vector database created during Day 18 was loaded along with the same embedding model used to create it.
+
+This allowed the Day 19 application to reuse the previously generated document embeddings.
+
+### 2. Create the Retriever
+
+The FAISS vector store was converted into a LangChain retriever.
+
+For each user question, the retriever searches the vector store and returns the most relevant knowledge-base passages.
+
+### 3. Create the Grounded Prompt
+
+A prompt template was created that instructs Gemini to:
+
+- Answer only from the supplied context.
+- Avoid using unsupported information.
+- State when sufficient information is unavailable.
+- Include the source used for the answer.
+
+### 4. Initialize Gemini
+
+Gemini was used as the language model responsible for generating the final customer-support response.
+
+A low temperature was used to keep responses consistent and grounded.
+
+### 5. Build the RAG Chain
+
+The complete pipeline became:
+
+**User Question → FAISS Retriever → Relevant Passages → Grounded Prompt → Gemini → Answer**
+
+This connects retrieval and generation so Gemini receives relevant knowledge-base context before answering the question.
+
+### 6. Return Supporting Passages
+
+In addition to the generated answer, retrieved passages and their source metadata were displayed.
+
+This allows staff to verify the information used to produce an answer.
+
+### 7. Test Grounded Questions
+
+The pipeline was tested using questions covered by the knowledge base, including:
+
+- "What is the return policy?"
+- "What is the shipping policy?"
+
+### 8. Test Missing Context
+
+The assistant was also tested with questions whose answers were not present in the knowledge base.
+
+For these cases, the prompt instructed the model to respond that there was not enough information in the provided knowledge base rather than inventing an answer.
+
+### 9. Grounded Chatbot
+
+Finally, the RAG chain was connected to a simple chatbot loop.
+
+This replaced an ungrounded chatbot flow with one that retrieves relevant information before generating each response.
+
+---
+
+## Challenges Faced and Solutions
+
+### Challenge 1: Empty ChromaDB
+
+Initially, the Day 18 vector store was assumed to be stored in ChromaDB. Although a `chroma.sqlite3` file existed, the `langchain` collection contained **0 documents**.
+
+**Solution:**  
+We checked the Day 18 implementation and confirmed that the actual vector store had been created using **FAISS**, not ChromaDB. The existing FAISS index was then loaded instead.
+
+### Challenge 2: Avoiding Duplicate Embeddings
+
+When rebuilding the notebook, we initially started loading, splitting, and embedding the knowledge-base documents again.
+
+**Solution:**  
+We confirmed that these steps had already been completed on Day 18. The Day 19 implementation was corrected to reuse the existing FAISS vector store rather than recreate embeddings.
+
+### Challenge 3: Incorrect Gemini Embeddings Import
+
+An incorrect class name, `ChatGoogleGenerativeAIEmbeddings`, caused an `ImportError`.
+
+**Solution:**  
+The import was corrected to:
+
+`GoogleGenerativeAIEmbeddings`
+
+### Challenge 4: Preventing Ungrounded Answers
+
+A normal LLM can answer using information outside the provided knowledge base.
+
+**Solution:**  
+A grounded prompt was created instructing Gemini to answer only from the retrieved context and explicitly state when the required information is unavailable.
+
+---
+
+## Final Result
+
+By the end of Day 19, the project had a working grounded RAG pipeline that:
+
+- Reuses the Day 18 FAISS vector store.
+- Retrieves relevant passages for user questions.
+- Sends those passages to Gemini as context.
+- Generates grounded answers.
+- Includes source information.
+- Shows supporting passages for verification.
+- Handles questions whose answers are missing from the knowledge base.
+- Provides a simple customer-support chatbot interface.
+
+## RAG Flow
+
+**Question → FAISS → Relevant Context → Prompt → Gemini → Grounded Answer + Source**

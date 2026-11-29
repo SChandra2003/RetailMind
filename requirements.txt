@@ -9,3 +9,4 @@ langchain-huggingface
 langchain-text-splitters
 langchain-core
 langchain-genai
+langchain-chroma

@@ -823,6 +823,47 @@ The initial Colab runtime detected `cpu`, which would make Stable Diffusion gene
 Successfully built a reproducible **Stable Diffusion marketing-image generator** for RetailMind AI using product metadata, prompt controls, and GPU inference.
 
 
+# Day 16: Product Image Variations and Promo Video
+
+## Project Overview
+
+This project uses an image-to-image diffusion pipeline to create product variations from a catalog image. Different strength and guidance values are tested to balance similarity with creative changes. The selected variation is then combined with the original image to create a 10-second promotional video.
+
+## Modules Completed
+
+1. Installed and imported the required libraries.
+2. Uploaded and prepared a catalog image.
+3. Loaded the image-to-image diffusion model.
+4. Generated the first product variation.
+5. Tested different strength and guidance values.
+6. Created interpolated transition frames.
+7. Generated a 10-second promotional video.
+8. Selected and saved the best product variation.
+9. Saved the final image and video in the creative output folder.
+
+## Final Outputs
+
+- `creative_outputs/best_product_variation.png`
+- `creative_outputs/product_promo_10sec.mp4`
+
+## Challenges and Solutions
+
+- **Maintaining product similarity:** Higher strength values changed the original product too much. We tested multiple strength values and selected a balanced result.
+- **Creating a 10-second video:** The initial 30 frames at 10 FPS produced only a 3-second video. We changed the frame count to 100 while keeping 10 FPS.
+- **IndexError while displaying variations:** The `variations` list contained more images than the `strength_values` list after rerunning a notebook cell. We reset `variations` before generation and used `zip()` to pair strengths with images safely.
+- **Organizing final assets:** The selected image and final video were saved together in the `creative_outputs` folder.
+
+## Technologies Used
+
+- Python
+- PyTorch
+- Hugging Face Diffusers
+- Pillow
+- NumPy
+- ImageIO
+- Google Colab
+
+
 # Day 18 - Vector Database and Semantic Search
 
 ## Objective

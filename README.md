@@ -863,6 +863,68 @@ This project uses an image-to-image diffusion pipeline to create product variati
 - ImageIO
 - Google Colab
 
+# Day 17: TTS Voice and Multimodal Product Search
+
+## Project Overview
+
+This project adds voice output and multimodal product search to the RetailMind assistant. It uses CLIP to place product text and images in the same embedding space, allowing users to search the fashion catalog with either text or an image. It also uses a Hugging Face text-to-speech pipeline to speak the assistant's response.
+
+## Modules Completed
+
+1. Installed and imported the required libraries.
+2. Loaded the fashion catalog from `styles.csv`.
+3. Downloaded and linked the Fashion Product Images Small dataset.
+4. Generated CLIP text and image embeddings.
+5. Implemented text-to-product image search.
+6. Implemented image-to-similar-product search.
+7. Generated spoken assistant responses with text-to-speech.
+8. Integrated text search, product display, and voice output.
+
+## Dataset
+
+- Kaggle dataset: `paramaggarwal/fashion-product-images-small`
+- Catalog file: `data/raw/styles.csv`
+- Product images: `data/raw/fashion-product-images-small/images/`
+
+## Technologies Used
+
+- Python
+- Google Colab
+- PyTorch
+- Hugging Face Transformers
+- CLIP (`openai/clip-vit-base-patch32`)
+- Hugging Face TTS (`facebook/mms-tts-eng`)
+- Pandas
+- Pillow
+
+## Challenges and Solutions
+
+- **Incorrect dataset path:** The notebook initially searched for `data/fashion/styles.csv`. We inspected the cloned repository and corrected the path to `/content/RetailMind/data/raw/styles.csv`.
+- **Missing product images:** The repository contained the product catalog but not the complete image dataset. We downloaded and extracted `paramaggarwal/fashion-product-images-small` from Kaggle.
+- **Empty catalog after filtering:** Filtering with incorrect image paths removed all rows. We reloaded the original CSV and created image paths only after confirming the actual image directory.
+- **CLIP output error:** In the installed Transformers version, `get_text_features()` and `get_image_features()` returned model output objects. We extracted embeddings using `.pooler_output`.
+- **Large dataset size:** To avoid unnecessary memory and processing issues during development, we first tested the complete CLIP workflow on a sample of 10 products.
+
+## Final Workflow
+
+### Text Search
+
+`User text -> CLIP text embedding -> image similarity -> matching products`
+
+### Image Search
+
+`Query image -> CLIP image embedding -> image similarity -> similar products`
+
+### Voice Output
+
+`Assistant response -> text-to-speech pipeline -> audio playback`
+
+## Result
+
+The RetailMind assistant can search fashion products using text or an image and can speak the final product recommendation.
+
+
+
 
 # Day 18 - Vector Database and Semantic Search
 

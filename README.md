@@ -776,3 +776,183 @@ Developed a product-support chatbot capable of answering questions based on prod
 ## 5. Modular Assistant Architecture
 
 Created a reusable `assistant.py` module to expose both AI capabilities.
+
+
+# Day 18 - Vector Database and Semantic Search
+
+## Objective
+
+The goal of Day 18 was to build the retrieval layer for the RetailMind RAG system.
+
+The knowledge base combines:
+
+- Product metadata from `styles.csv`
+- Return policy
+- Shipping policy
+- Frequently asked questions (FAQ)
+
+The data is converted into embeddings and stored in a FAISS vector database so that RetailMind can retrieve information based on semantic meaning rather than only exact keyword matches.
+
+---
+
+## Technologies Used
+
+- Python
+- Pandas
+- LangChain
+- Gemini Embeddings
+- FAISS
+- Jupyter Notebook
+
+---
+
+## Workflow
+
+The retrieval pipeline implemented today was:
+
+**Data Sources → LangChain Documents → Chunking → Gemini Embeddings → FAISS → Semantic Search**
+
+### 1. Knowledge Base Documents
+
+Created three RetailMind knowledge files:
+
+- `faq.txt`
+- `return_policy.txt`
+- `shipping_policy.txt`
+
+These were loaded and converted into LangChain `Document` objects with source metadata.
+
+### 2. Document Chunking
+
+Policy and FAQ documents were divided into smaller chunks using `RecursiveCharacterTextSplitter`.
+
+Configuration:
+
+- `chunk_size = 500`
+- `chunk_overlap = 100`
+
+The overlap helps preserve context when information occurs near chunk boundaries.
+
+### 3. Product Metadata
+
+Product information was loaded from:
+
+`data/raw/styles.csv`
+
+Useful attributes such as product name, category, type, colour, season and usage were combined into readable product descriptions.
+
+Example:
+
+**Product: Puma Running Shoes. Category: Footwear. Type: Sports Shoes. Colour: Blue. Usage: Sports.**
+
+Each product description was converted into a LangChain `Document` with metadata such as product ID and product name.
+
+A sample of 100 products was used during development to avoid unnecessary embedding API calls.
+
+### 4. Embeddings
+
+The text chunks and product descriptions were converted into numerical embedding vectors using Gemini embeddings.
+
+These vectors represent the semantic meaning of the text and allow queries with different wording but similar meaning to retrieve relevant information.
+
+### 5. FAISS Vector Store
+
+FAISS was used to store and search the embedding vectors.
+
+The database contains both:
+
+- Policy/FAQ knowledge
+- Product knowledge
+
+### 6. Semantic Search
+
+Semantic searches were tested with queries such as:
+
+- "How can I return an item?"
+- "How long does delivery take?"
+- "How can I track my order?"
+- "casual blue shirt"
+- "sports shoes for men"
+
+The top-k results and similarity scores were inspected to verify retrieval relevance.
+
+### 7. Persistence
+
+The FAISS vector store was saved locally under:
+
+`models/faiss_index/`
+
+This creates:
+
+- `index.faiss`
+- `index.pkl`
+
+The stored index can be loaded in future sessions instead of regenerating embeddings for the entire knowledge base.
+
+---
+
+## Challenges Faced
+
+### 1. Incorrect Repository Paths
+
+The notebook was inside a nested `notebooks` directory, so the original relative path incorrectly pointed to `notebooks/data`.
+
+**Solution:**  
+Used `pathlib.Path` to correctly identify the RetailMind project root and construct paths to the `data`, `models`, and knowledge-base directories.
+
+### 2. Hugging Face Was Blocked
+
+The original plan was to use the Sentence Transformer model `all-MiniLM-L6-v2`. However, the environment/network blocked access to Hugging Face, preventing the model from downloading.
+
+**Solution:**  
+Replaced Hugging Face embeddings with Gemini embeddings while retaining the same LangChain → embeddings → FAISS architecture.
+
+### 3. Malformed `styles.csv` Rows
+
+Pandas raised a `ParserError` because some rows in `styles.csv` contained an unexpected number of fields.
+
+**Solution:**  
+Loaded the dataset using:
+
+`on_bad_lines="skip"`
+
+This allowed valid product records to be loaded while ignoring malformed rows.
+
+### 4. Avoiding Unnecessary Embedding Calls
+
+Embedding the entire product catalogue during development would generate unnecessary API calls.
+
+**Solution:**  
+Initially used a sample of 100 products to build and validate the complete retrieval pipeline before scaling to the full dataset.
+
+---
+
+## Final Architecture
+
+**Policy/FAQ Documents**  
+↓  
+Chunking  
+↓  
+**Gemini Embeddings**  
+↓  
+**FAISS Vector Store**  
+↑  
+**Product Metadata from styles.csv**
+
+For every user query:
+
+**User Query → Gemini Embedding → FAISS Similarity Search → Top-k Relevant Documents**
+
+---
+
+## Outcome
+
+By the end of Day 18, RetailMind had a working semantic retrieval system capable of:
+
+- Searching product information based on meaning
+- Retrieving return, shipping, and FAQ information
+- Ranking relevant results using vector similarity
+- Storing document metadata alongside searchable content
+- Persisting and reloading the FAISS vector database
+
+This vector store forms the retrieval foundation for the upcoming RAG-based RetailMind assistant.

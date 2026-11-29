@@ -777,6 +777,51 @@ Developed a product-support chatbot capable of answering questions based on prod
 
 Created a reusable `assistant.py` module to expose both AI capabilities.
 
+# Day 15: Diffusion – Marketing Imagery
+
+## Objective
+
+Build a creative module for **RetailMind AI** that generates product marketing images using **Stable Diffusion**.
+
+## What We Implemented
+
+- Loaded Stable Diffusion v1.5 using `diffusers`.
+- Used GPU acceleration through Google Colab.
+- Created prompts from product **category, style, and setting**.
+- Added **negative prompts** to reduce unwanted image features.
+- Used **guidance scale** to control prompt adherence.
+- Added a **fixed seed** for reproducible outputs.
+- Created a small reusable **prompt library**.
+- Combined everything into a reusable marketing-image generation module.
+
+## Workflow
+
+**Product Metadata → Prompt → Negative Prompt + Guidance → Stable Diffusion → Marketing Image**
+
+## Challenges Faced
+
+### 1. Hugging Face Access
+
+The local environment could not access Hugging Face models, resulting in a `JSONDecodeError`.
+
+**Solution:** Moved the Stable Diffusion implementation to **Google Colab**, where the model could be downloaded successfully.
+
+### 2. Colab Was Using CPU
+
+The initial Colab runtime detected `cpu`, which would make Stable Diffusion generation slow.
+
+**Solution:** Changed the Colab hardware accelerator to **GPU**, enabling CUDA.
+
+### 3. `torch_dtype` Deprecation Warning
+
+`diffusers` warned that `torch_dtype` will be deprecated.
+
+**Solution:** Updated the model-loading configuration to use `dtype=torch.float16`.
+
+## Outcome
+
+Successfully built a reproducible **Stable Diffusion marketing-image generator** for RetailMind AI using product metadata, prompt controls, and GPU inference.
+
 
 # Day 18 - Vector Database and Semantic Search
 
@@ -1112,3 +1157,5 @@ By the end of Day 19, the project had a working grounded RAG pipeline that:
 ## RAG Flow
 
 **Question → FAISS → Relevant Context → Prompt → Gemini → Grounded Answer + Source**
+
+

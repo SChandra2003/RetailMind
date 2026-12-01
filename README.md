@@ -1262,3 +1262,52 @@ By the end of Day 19, the project had a working grounded RAG pipeline that:
 **Question → FAISS → Relevant Context → Prompt → Gemini → Grounded Answer + Source**
 
 
+# Day 20 - Advanced RAG: Hybrid Retrieval, Re-ranking & Evaluation
+
+## Overview
+
+Day 20 focused on improving the existing RetailMind RAG system from Day 19 by introducing **hybrid retrieval, cross-encoder re-ranking, and RAGAS-based evaluation**.
+
+## Work Completed
+
+- Reused the existing **FAISS vector store** from Day 19.
+- Added **BM25 keyword retrieval**.
+- Combined BM25 and FAISS results to create a **hybrid retrieval pipeline**.
+- Removed duplicate retrieved documents.
+- Added **cross-encoder re-ranking** to rank retrieved passages by relevance.
+- Created a small evaluation dataset using questions grounded in:
+  - Return policy
+  - Shipping policy
+  - RetailMind FAQ
+- Generated answers using **Gemini** with the reranked context.
+- Evaluated the RAG pipeline using **RAGAS** metrics:
+  - Faithfulness
+  - Answer Relevancy
+  - Context Precision
+  - Context Recall
+- Compared the improved Day 20 pipeline against the **Day 19 FAISS-only baseline**.
+- Recorded the final retrieval configuration and evaluation scores.
+
+## Final Pipeline
+
+**User Query → BM25 + FAISS → Merge Results → Cross-Encoder Re-ranking → Top Contexts → Gemini → Answer**
+
+## Challenges Faced
+
+### Hugging Face Access
+
+The local environment could not download the cross-encoder model from Hugging Face because of network restrictions.
+
+**Solution:** Moved the cross-encoder portion to Google Colab, where the model could be downloaded.
+
+### Incorrect Colab Paths
+
+The original local project paths did not match the Colab filesystem, causing FAISS and knowledge-base files to be missing.
+
+**Solution:** Updated the project paths to use `/content/RetailMind` and located the actual knowledge base under `data/Untitled Folder/knowledge_base`.
+
+## Outcome
+
+Day 20 extended the basic Day 19 RAG pipeline into a more advanced retrieval system and added a structured evaluation process to compare retrieval and answer quality.
+
+

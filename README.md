@@ -1311,3 +1311,53 @@ The original local project paths did not match the Colab filesystem, causing FAI
 Day 20 extended the basic Day 19 RAG pipeline into a more advanced retrieval system and added a structured evaluation process to compare retrieval and answer quality.
 
 
+# Day 21 - AI Agents and Tool Use
+
+## Overview
+
+In Day 21 of the RetailMind project, we extended the existing RAG-based customer support assistant into an **AI agent capable of selecting and using tools**.
+
+The agent can now decide whether a user query requires order information, inventory information, or knowledge-base retrieval.
+
+## What We Built
+
+- Loaded the **Online Retail II** transaction dataset.
+- Created an **order lookup tool** using invoice numbers.
+- Created an **inventory lookup tool** using product StockCodes.
+- Added clear LangChain tool descriptions to help the LLM select the correct tool.
+- Used **Gemini function/tool calling** to:
+  - Select the appropriate tool.
+  - Extract arguments from natural-language questions.
+  - Execute the selected tool.
+- Added graceful handling for invalid orders, products, and tool failures.
+- Reused the existing **Day 19 FAISS RAG pipeline** as a knowledge-base tool.
+- Connected order lookup, inventory lookup, and RAG into a single agent workflow.
+
+## Agent Flow
+
+**User Query → Gemini Agent → Tool Selection → Tool Execution → Final Response**
+
+Available tools:
+
+- `check_order` - Retrieves order details using an invoice number.
+- `check_inventory` - Retrieves product quantity information using a StockCode.
+- `search_knowledge_base` - Uses the existing FAISS RAG pipeline for policies, FAQs, shipping, returns, and other knowledge-base questions.
+
+## Challenges Faced
+
+### Gemini API Authentication
+
+The Gemini request initially returned a `401 UNAUTHENTICATED` error because the API key was not being correctly loaded.
+
+**Solution:** Loaded the API key securely from the project's `.env` file and recreated the Gemini model after loading the environment variables.
+
+### Reusing the Previous RAG Pipeline
+
+The Day 19 `rag_chain` existed in a different notebook and therefore was not directly available in the Day 21 notebook.
+
+**Solution:** Reused the existing FAISS index and recreated only the minimum retriever, prompt, and RAG chain required by Day 21 instead of rebuilding or re-indexing the knowledge base.
+
+## Result
+
+The RetailMind assistant can now both **answer questions using RAG** and **use tools to retrieve order and inventory information**, providing the foundation for an agentic customer-support system.
+

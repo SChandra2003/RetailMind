@@ -1361,3 +1361,66 @@ The Day 19 `rag_chain` existed in a different notebook and therefore was not dir
 
 The RetailMind assistant can now both **answer questions using RAG** and **use tools to retrieve order and inventory information**, providing the foundation for an agentic customer-support system.
 
+
+# Day 22 - Multi-Agent Retail Support with LangGraph
+
+## Overview
+
+Day 22 extends the existing RetailMind support system into a **multi-agent workflow using LangGraph**.
+
+The workflow uses a supervisor to route customer requests to specialized agents while reusing the order, inventory, and RAG capabilities developed previously.
+
+## Agents
+
+- **Supervisor Agent** - determines which specialized agent should handle the request.
+- **Order Agent** - retrieves order and invoice information.
+- **Inventory Agent** - checks product stock and availability.
+- **Support Agent** - answers policy and FAQ questions using the existing RAG pipeline.
+
+## Workflow
+
+```text
+User Request
+     ↓
+Supervisor
+     ↓
+ ┌─────────┬───────────┬───────────┐
+ ↓         ↓           ↓
+Order    Inventory   Support
+Agent     Agent       Agent
+ ↓         ↓           ↓
+ └──────→ Final Response
+```
+
+For multi-step requests, agents share information through the LangGraph state.
+
+Example:
+
+```text
+Supervisor → Order Agent → Inventory Agent → Final Response
+```
+
+The Order Agent can retrieve an order's StockCodes and pass them through shared state to the Inventory Agent.
+
+## Key Features
+
+- LangGraph-based multi-agent orchestration
+- Supervisor-based request routing
+- Shared state between agents
+- Agent-to-agent handoffs
+- Order and inventory lookup using the Retail II dataset
+- Policy/FAQ support using the existing FAISS RAG pipeline
+- Grounded final responses using specialized agent outputs
+
+## Technologies
+
+- Python
+- LangGraph
+- LangChain
+- Google Gemini
+- FAISS
+- Pandas
+
+## Outcome
+
+The RetailMind assistant can now coordinate specialized agents instead of relying on a single agent, including handling multi-step requests that require information from more than one capability.
